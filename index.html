@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Noite de jogos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
+<style data-carga>
+*{box-sizing:border-box}html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;height:100%;background:#d3163a;color:#fff;font:800 clamp(16px,2.2vmin,30px)/1.4 Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;-webkit-user-select:none;user-select:none}
+.carga{width:min(88vw,30em);padding:1.5em;display:flex;flex-direction:column;align-items:center;gap:1.2em}
+.carga h1{margin:0;font:400 clamp(2.4rem,8vmin,5.5rem)/1.02 'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;text-wrap:balance}
+.carga p{margin:0;font-size:1.25em;text-wrap:balance}
+.barra{width:100%;height:1.3em;padding:.22em;border-radius:99px;background:rgba(33,20,43,.38)}
+.barra i{display:block;height:100%;width:100%;border-radius:99px;background:#ffc928;transform-origin:0 50%;clip-path:inset(0 calc(100% - var(--p,3%)) 0 0 round 99px);transition:clip-path .35s ease-out}
+.carga button{font:900 1.2em/1 Nunito,system-ui,sans-serif;min-height:3.2em;padding:0 2em;border:0;border-radius:99px;background:#ffc928;color:#21142b;box-shadow:0 .25em 0 rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation}
+.carga button:active{transform:translateY(.18em);box-shadow:0 .06em 0 rgba(0,0,0,.22)}.carga button:focus-visible{outline:.25em solid #fff;outline-offset:.2em}
+.carga [hidden]{display:none}@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+</style></head>
+<body><main class="carga"><h1>Noite de jogos</h1><p id="c-txt" role="status">Montando o palco…</p>
+<div class="barra" id="c-barra" role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<button type="button" id="c-bt" hidden>Tentar de novo</button></main>
+<noscript>Ative o JavaScript para abrir.</noscript>
+<script>
+// Carregador: baixa os pacotes cifrados, abre com a chave que está depois do # e monta a página.
+// O que vem depois do # nunca é enviado ao servidor; a chave só existe no link e neste aparelho.
+(() => {
+  const GUARDA = 'noite-chave', CAIXA = 'noite-pacotes', MANIFESTO = 'p/m.bin', PARALELO = 4, MARCA = 'NJ01';
+  const el = i => document.getElementById(i), dorme = ms => new Promise(r => setTimeout(r, ms));
+  const erro = (tipo, m) => Object.assign(new Error(m || tipo), { tipo });
+  const TXT = {
+    incompleto: 'Este link está incompleto. Peça o link inteiro a quem organizou.',
+    chave: 'Esta chave não abre o jogo. Confira se o link foi copiado inteiro, até o último caractere.',
+    rede: 'Não deu para baixar o jogo. Confira a internet e tente de novo.',
+    https: 'Este navegador não consegue abrir o jogo. Atualize o navegador e use o link que começa com https.',
+  };
+  const prontos = new Map(); // pacotes já abertos: "Tentar de novo" continua de onde parou
+  let montou = false, ocupado = false;
+
+  /* chave: do link; se o link vier sem ela, a que ficou guardada neste aparelho */
+  const guardada = () => { try { return localStorage.getItem(GUARDA) } catch (e) { return null } };
+  function chaves() {
+    const h = new URLSearchParams(location.hash.slice(1)).get('k');
+    return [h, guardada()].map(k => (k || '').trim()).filter((k, i, a) => /^[\w-]{43}$/.test(k) && a.indexOf(k) === i);
+  }
+  const importa = k => crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '='), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  // formato: 4 bytes de marca, 12 de IV, resto cifrado com a etiqueta do GCM no fim
+  const inteiro = b => b.byteLength > 32 && String.fromCharCode(...new Uint8Array(b, 0, 4)) === MARCA;
+  const abre = (k, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 4, 12) }, k, new Uint8Array(b, 16));
+
+  /* rede: desiste se ficar 15 s sem receber nada; tenta de novo com espera crescente */
+  async function baixa(url, op = {}, anda = () => { }) {
+    const c = new AbortController(); let t; const vivo = () => { clearTimeout(t); t = setTimeout(() => c.abort(), op.limite || 15000) };
+    vivo();
+    try {
+      const r = await fetch(url, { cache: op.cache || 'default', signal: c.signal }); if (!r.ok) throw erro('rede', 'HTTP ' + r.status);
+      if (!r.body || !r.body.getReader) return await r.arrayBuffer();
+      const l = r.body.getReader(), partes = []; let n = 0;
+      for (; ;) { const { done, value } = await l.read(); if (done) break; vivo(); partes.push(value); n += value.length; anda(n) }
+      const tudo = new Uint8Array(n); let o = 0; for (const p of partes) { tudo.set(p, o); o += p.length } return tudo.buffer;
+    } finally { clearTimeout(t) }
+  }
+  async function insiste(f, vezes = 5) {
+    for (let i = 0; ; i++) try { return await f(i) } catch (e) { if (e.tipo && e.tipo !== 'rede' || i >= vezes - 1) throw e.tipo ? e : erro('rede', e.message); await dorme(Math.min(6000, 500 * 2 ** i) + Math.random() * 300) }
+  }
+  // caixa: cópia dos pacotes (ainda cifrados) no próprio navegador. Recarregar a página não baixa tudo de novo.
+  const caixa = async () => { try { return await caches.open(CAIXA) } catch (e) { return null } };
+  const tira = async (cx, u) => { try { const r = cx && await cx.match(u); return r ? await r.arrayBuffer() : null } catch (e) { return null } };
+  const poe = async (cx, u, b) => { try { if (cx) await cx.put(u, new Response(b, { headers: { 'Content-Type': 'application/octet-stream' } })) } catch (e) { } };
+
+  async function manifesto(cx) {
+    const velho = await tira(cx, MANIFESTO); let b;
+    try {
+      b = await insiste(async () => { const x = await baixa(MANIFESTO + '?t=' + Date.now(), { cache: 'no-store', limite: velho ? 6000 : 12000 }); if (!inteiro(x)) throw erro('rede'); return x }, velho ? 2 : 5);
+    } catch (e) { if (!velho) throw e; b = velho }
+    for (const k of chaves()) {
+      const ck = await importa(k); let claro; try { claro = await abre(ck, b) } catch (e) { continue }
+      try { localStorage.setItem(GUARDA, k) } catch (e) { }
+      if (b !== velho) await poe(cx, MANIFESTO, b);
+      return { ck, m: JSON.parse(new TextDecoder().decode(claro)) };
+    }
+    throw erro('chave');
+  }
+  async function pacotes(cx, ck, m) {
+    const total = m.pacotes.reduce((s, p) => s + p.t, 0) || 1, feito = m.pacotes.map(() => 0);
+    const pinta = () => barra(4 + 92 * feito.reduce((a, b) => a + b, 0) / total);
+    const fila = m.pacotes.map((p, i) => i);
+    const um = async i => {
+      const p = m.pacotes[i];
+      if (!prontos.has(p.n)) {
+        const c = await tira(cx, p.n); let claro = null;
+        if (c && inteiro(c)) try { claro = await abre(ck, c) } catch (e) { }
+        if (!claro) claro = await insiste(async v => {
+          const b = await baixa(p.n, { cache: v ? 'reload' : 'default' }, n => { feito[i] = Math.min(n, p.t); pinta() });
+          if (!inteiro(b)) throw erro('rede'); let x; try { x = await abre(ck, b) } catch (e) { throw erro('rede', 'pacote incompleto') }
+          await poe(cx, p.n, b); return x;
+        });
+        prontos.set(p.n, claro);
+      }
+      feito[i] = p.t; pinta();
+    };
+    let falhou = false;
+    await Promise.all(Array.from({ length: PARALELO }, async () => { while (fila.length && !falhou) try { await um(fila.shift()) } catch (e) { falhou = true; throw e } }));
+    try { const bons = new Set([MANIFESTO, ...m.pacotes.map(p => p.n)].map(u => new URL(u, location.href).href)); for (const r of await cx.keys()) if (!bons.has(r.url)) await cx.delete(r) } catch (e) { }
+  }
+
+  /* montagem: mesma página do projeto, scripts um por vez e na ordem */
+  const poeTag = (tag, at) => new Promise((ok, nao) => { const e = document.createElement(tag); e.onload = () => ok(e); e.onerror = () => { e.remove(); nao(erro('rede')) }; for (const k in at) k === 'async' ? e.async = at[k] : e.setAttribute(k, at[k]); document.head.append(e) });
+  const script = u => insiste(v => poeTag('script', { src: u + (v && !u.startsWith('blob:') ? (u.includes('?') ? '&' : '?') + 'v' + v : ''), async: false }));
+  const folha = u => insiste(v => poeTag('link', { rel: 'stylesheet', href: u + (v ? '&v' + v : '') }));
+  function troca(o) { for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (Object.hasOwn(ARQ, v)) o[k] = ARQ[v] } else if (v && typeof v === 'object') troca(v) } }
+  async function monta(m) {
+    const pg = m.pagina, codigo = {}, arq = {};
+    for (const [nome, [i, de, n, tipo]] of Object.entries(m.arquivos)) {
+      const u = URL.createObjectURL(new Blob([new Uint8Array(prontos.get(m.pacotes[i].n), de, n)], { type: tipo }));
+      (/javascript/.test(tipo) ? codigo : arq)[nome] = u;
+    }
+    prontos.clear(); window.ARQ = arq;
+    for (const s of pg.roteiro) if (s.u) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = s.u; document.head.append(l) }
+    const tem = new Set([...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.getAttribute('href')));
+    for (const u of pg.fora) if (!tem.has(u)) poeTag('link', { rel: 'stylesheet', href: u }).catch(() => { });
+    for (const u of pg.css) await folha(u);
+    for (const t of pg.estilos) { const e = document.createElement('style'); e.textContent = t; document.head.append(e) }
+    // as bibliotecas claras não dependem da página: carregam antes da troca para não piscar
+    const r = [...pg.roteiro]; while (r.length && r[0].u) await script(r.shift().u);
+    montou = true;
+    document.querySelectorAll('[data-carga]').forEach(e => e.remove());
+    for (const [e, at] of [[document.documentElement, pg.html], [document.body, pg.body]]) for (const k in at) e.setAttribute(k, at[k]);
+    document.title = pg.titulo; document.body.innerHTML = pg.corpo;
+    for (const s of r) {
+      await script(s.u || (s.a ? codigo[s.a] : URL.createObjectURL(new Blob([s.c], { type: 'text/javascript;charset=utf-8' }))));
+      if (s.a === m.dados && typeof DADOS === 'object') troca(DADOS);
+    }
+    window.NOITE_PRONTA = true;
+  }
+
+  /* tela */
+  const barra = p => { const b = el('c-barra'); if (!b) return; b.setAttribute('aria-valuenow', Math.round(p)); b.firstChild.style.setProperty('--p', Math.max(3, p) + '%') };
+  function mostra(t, comBarra, botao) { if (!el('c-txt')) return; el('c-txt').textContent = t; el('c-barra').hidden = !comBarra; el('c-bt').hidden = !botao }
+  async function vai() {
+    if (ocupado || montou) return; ocupado = true; mostra('Montando o palco…', true, false); barra(3);
+    try {
+      if (!window.isSecureContext || !window.crypto || !crypto.subtle) throw erro('https');
+      if (!chaves().length) throw erro('incompleto');
+      const cx = await caixa(), { ck, m } = await manifesto(cx);
+      await pacotes(cx, ck, m); barra(98); await monta(m);
+    } catch (e) {
+      const t = TXT[e.tipo] ? e.tipo : 'rede'; console.warn('carregador:', t, e.message);
+      if (montou) { // a tela de carga já saiu: aviso simples no lugar dela
+        document.body.innerHTML = '<main style="margin:auto;text-align:center;padding:2em"><p style="font-size:1.4em"></p><button type="button" style="font:inherit;padding:1em 2em;border:0;border-radius:99px;background:#ffc928;color:#21142b">Tentar de novo</button></main>';
+        document.querySelector('main p').textContent = TXT[t]; document.querySelector('main button').onclick = () => location.reload(); return;
+      }
+      mostra(TXT[t], false, t === 'rede');
+    } finally { ocupado = false }
+  }
+  el('c-bt').onclick = vai;
+  addEventListener('hashchange', () => { if (!montou) vai() }); // colar o link certo na mesma aba não recarrega a página
+  addEventListener('online', () => { if (!montou && !el('c-bt').hidden) vai() });
+  vai();
+})();
+</script></body></html>

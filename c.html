@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Noite de Jogos</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#d3163a"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Noite de Jogos">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="controle.css?v=0b43eda0f3"></head>
+<body>
+<div id="app">
+  <header id="topo" hidden><button type="button" id="tk" aria-label="Trocar de jogador"></button><span id="quem"><b id="nm"></b><small id="jg"></small></span><span id="pt"></span></header>
+  <div id="tempo" hidden><span class="trilho"><i></i></span><b></b></div>
+  <main id="tela"><h1>Noite de Jogos</h1><p>Abrindo…</p></main>
+  <footer id="pe" hidden><p id="nota" hidden></p><div id="bts"><button type="button" id="sec" class="btn" hidden></button><button type="button" id="ir" class="btn go"></button></div></footer>
+</div>
+<div id="queda" hidden><i></i><span>Reconectando…</span></div>
+<div id="caixa" hidden></div>
+<p id="aviso" role="status" aria-live="polite"></p>
+<noscript>Ligue o JavaScript do navegador para jogar.</noscript>
+<script src="lib/peerjs.min.js?v=ff9d547180" defer></script><script src="js/controle.js?v=240c5dc49d" defer></script>
+</body></html>
