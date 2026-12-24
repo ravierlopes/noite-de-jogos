@@ -267,7 +267,7 @@
       volta() { if (E.pend) { E.pend.em = Date.now(); Rede.manda({ t: 'r', k: V.k, v: { g: E.pend.g } }) } if (V.ano && E.anoEnv != null && V.ano.env == null) { E.anoFoi = false; this.anoVai() } },
       limpa(g) { const q = $('#q'); if (g == null || q.value.trim() === g) { q.value = ''; E.val = ''; E.sujo = false; lembra() } },
       pinta() {
-        const q = $('#q'), ck = arr(V.chk), S = $$('.ck', tela), novo = ck.findIndex((c, i) => c.ok && !E.oks[i]), g = E.pend && E.pend.g; let bom = null;
+        const lb = $('.lab', tela); if (lb && V.lab) lb.textContent = V.lab; const q = $('#q'), ck = arr(V.chk), S = $$('.ck', tela), novo = ck.findIndex((c, i) => c.ok && !E.oks[i]), g = E.pend && E.pend.g; let bom = null;
         ck.forEach((c, i) => { if (!S[i]) return; S[i].classList.toggle('ok', !!c.ok); poe($('i', S[i]), ico(c.ok ? 'check' : 'vazio')); E.oks[i] = !!c.ok });
         if (novo >= 0) { bom = S[novo]; E.ret = `<span class="bom">${ico('check')} ${esc(ck[novo].n)}: certo!</span>`; E.pend = null; this.limpa(g) }
         if (V.fim && !E.tinhaFim) { E.tinhaFim = true; E.pend = null; this.limpa(); bom = $('.fimc', tela); if (campoAtivo() === q) q.blur() } if (!V.fim) E.tinhaFim = false;
@@ -280,7 +280,7 @@
         const rt = $('.ret', tela); mostra(rt, !V.fim); poe(rt, V.trava ? (E.ret || '') : E.ret || '');
         if (V.ano) { if (V.ano.env != null && V.ano.env !== E.anoEnv && Date.now() - (E.anoEm || 0) > 1500) { E.anoEnv = V.ano.env; const a = $('#qa'); if (campoAtivo() !== a) a.value = E.ano = String(V.ano.env) } const n = this.anoBom(), ok = n != null && n === E.anoEnv, r = $('.ano .rot', tela), a = $('#qa'); r.classList.toggle('ok', ok); poe(r, ok ? '<b>Ano enviado</b>Pode mudar' : a.value.length === 4 && n == null ? `<b>Que ano é?</b>De ${+V.ano.min} a ${+V.ano.max}` : a.value ? '<b>Que ano é?</b>Escolhendo…' : `<b>Que ano é?</b>${acabou ? 'Sem resposta' : 'Envia sozinho'}`); a.readOnly = acabou; a.parentNode.classList.toggle('foi', ok) }
         if (acabou) base({ rot: ico('clock') + 'Tempo!', cls: 'tempo' }); else if (V.fim) base({ nt: V.ano && E.anoEnv == null ? 'Falta só o ano' : 'Olhe para a TV' }); else if (V.pausa) base({ rot: ico('pause') + 'Pausa', cls: 'off' });
-        else if (V.trava) base({ rot: ico('lock') + 'Espere', cls: 'off', nt: esc(V.trava) }); else if (E.pend) base({ rot: Rede.on ? 'Conferindo…' : 'Enviando…', cls: 'indo' }); else base({ rot: q.value.trim() ? 'Enviar' : 'Escreva para enviar', cls: q.value.trim() ? '' : 'off', on: q.value.trim() ? () => this.vai() : null });
+        else if (V.trava) base({ rot: ico('lock') + 'Espere', cls: 'off', nt: esc(V.trava) }); else if (E.pend) base({ rot: Rede.on ? 'Conferindo…' : 'Enviando…', cls: 'indo' }); else base({ rot: q.value.trim() ? 'Enviar' : 'Escreva para enviar', cls: q.value.trim() ? '' : 'off', on: q.value.trim() ? () => this.vai() : null, nt: V.nao === 'ok' ? esc(V.naoTxt || '') : '', sec: V.nao && V.nao !== 'ok' && !q.value.trim() ? esc(V.nao) : null, aoS: () => { clearTimeout(this.tA); this.anoVai(); Rede.manda({ t: 'r', k: V.k, v: { nao: 1 } }); vibra(20); base({ rot: 'Enviando…', cls: 'indo' }) } });
         if (bom) festa(bom); if (abriu && !campoAtivo()) foca(q);
       }, foco: () => !V.fim && !V.trava && foca($('#q')),
     },
