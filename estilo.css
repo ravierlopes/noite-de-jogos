@@ -121,7 +121,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 .faixa.big .pt small{display:block;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:1rem;line-height:1.1;opacity:.85;text-align:right;white-space:nowrap}.duelo .votosu{min-height:2.6rem;margin-top:.4rem}.faixa.tarda .pt{animation:tarda .35s var(--at,1s) both}@keyframes tarda{from{opacity:0;transform:scale(.6)}}
 body[data-tela=jogo]:has(#fala.on) header .tit span{opacity:0}
 .tabm .obs{font-size:.95rem}
-.rot{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px/1 Nunito,system-ui,sans-serif;color:#1d2b2a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
+.leaflet-container .rot{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px/1 Nunito,system-ui,sans-serif;color:#1d2b2a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
 
 /* segunda edição: logo, desenho e impostor */
 .quadro.logo{background:#fff}.quadro.logo .ajuda{background:var(--ink);color:#fff}.calma{font-size:1.1rem;max-width:22ch;text-align:left;line-height:1.2}
