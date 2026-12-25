@@ -121,3 +121,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 .faixa.big .pt small{display:block;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:1rem;line-height:1.1;opacity:.85;text-align:right;white-space:nowrap}.duelo .votosu{min-height:2.6rem;margin-top:.4rem}.faixa.tarda .pt{animation:tarda .35s var(--at,1s) both}@keyframes tarda{from{opacity:0;transform:scale(.6)}}
 body[data-tela=jogo]:has(#fala.on) header .tit span{opacity:0}
 .tabm .obs{font-size:.95rem}
+.rot{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px/1 Nunito,system-ui,sans-serif;color:#1d2b2a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
+
+/* segunda edição: logo, desenho e impostor */
+.quadro.logo{background:#fff}.quadro.logo .ajuda{background:var(--ink);color:#fff}.calma{font-size:1.1rem;max-width:22ch;text-align:left;line-height:1.2}
+.tok.enorme{width:9rem;height:9rem}.des .papel{flex:1;min-height:0;display:grid;place-items:center;border-radius:1.4rem;background:rgba(255,255,255,.14);overflow:hidden;position:relative}.papel canvas{position:absolute;inset:0;margin:auto;height:100%;width:auto;aspect-ratio:1;max-width:100%;background:#fff;border-radius:1.2rem}
+.autor{display:flex;align-items:center;gap:.6rem;font-size:1.45rem;font-weight:900}.des .ladof{flex-basis:22rem}.letras{font:400 2rem/1.25 var(--tit);min-height:2.6rem;letter-spacing:.06em}.chutes{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;width:100%;min-height:11.5rem;align-content:start}.chutes li{display:flex;align-items:center;gap:.6rem;background:#fff;color:var(--ink);border-radius:99px;padding:.35rem 1rem .35rem .6rem;font-size:1.15rem}.chutes span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila{display:flex;gap:1rem}.fila div{display:grid;justify-items:center;gap:.4rem;background:rgba(255,255,255,.18);border-radius:1.3rem;padding:1rem 1.4rem;min-width:9.5rem;font-size:1.3rem;transition:transform .25s}.fila .tok{font-size:2rem}.fila .on{background:#fff;color:var(--ink);transform:scale(1.12);box-shadow:0 0 0 .3rem var(--sol)}.fila .foi{opacity:.5}
+.imp .urna{min-height:10rem;color:var(--ink)}.imp .urna .selo{font-size:1rem;padding:.15rem .8rem}

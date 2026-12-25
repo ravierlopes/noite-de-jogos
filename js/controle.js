@@ -41,7 +41,7 @@
     st.setProperty('--h', h + 'px'); st.setProperty('--t', t + 'px'); const cl = corpo.classList;
     mede.max = Math.max(mede.larg === window.innerWidth ? mede.max || 0 : 0, h, H); mede.larg = window.innerWidth;
     cl.toggle('mini', h < 430); cl.toggle('baixa', h < 610); cl.toggle('teclado', mede.max - h > 120);
-    if (Mapa.mapa) Mapa.mapa.invalidateSize({ animate: false }); if (T && T.cabe && T === TIPOS.ordem && !T.arr) T.cabe();
+    if (Mapa.mapa) Mapa.mapa.invalidateSize({ animate: false }); if (T && T.cabe && (T === TIPOS.desenho || T === TIPOS.ordem && !T.arr)) T.cabe();
   }
   const remede = () => { mede(); setTimeout(mede, 120); setTimeout(mede, 400) };
   if (vv) { vv.addEventListener('resize', mede); vv.addEventListener('scroll', mede) }
@@ -192,8 +192,8 @@
     if (E.env == null) return base({ rot: antes, cls: 'off', nt: curto ? '' : 'Um toque já envia' }); base({ rot: Rede.on ? ico('check') + (E.env === 'P' ? 'Você pulou' : curto ? 'Enviado. Pode mudar' : 'Enviado') : 'Enviando…', cls: Rede.on ? 'ok' : 'indo', nt: curto ? '' : 'Quer mudar? É só tocar em outra.' });
   }
   function pePronto(rot) {
-    if (!rot) return base({ nt: 'Olhe para a TV' }); const f = E.feito, q = nomes(V.falta);
-    base({ rot: f ? ico('check') + 'Pronto' : esc(rot), cls: f ? 'ok' : '', on: f ? null : pronto, nt: f ? (q ? 'Esperando ' + esc(q) : 'Já vai…') : '' });
+    if (!rot) return base({ nt: 'Olhe para a TV' }); const f = E.feito, q = nomes(V.falta), es = V.esp === 1 && !f;
+    base({ rot: f ? ico('check') + 'Pronto' : esc(rot), cls: f ? 'ok' : '', on: f ? null : pronto, nt: f ? (q ? 'Esperando ' + esc(q) : 'Já vai…') : V.esp === 2 ? 'Sem pressa, podem conversar.' : '', sec: es ? ico('pause') + 'Esperar' : null, aoS: () => { Rede.manda({ t: 'b', k: V.k, a: 'espera' }); vibra(25) } });
   }
 
   /* ---------- pedaços ---------- */
@@ -352,6 +352,40 @@
         $$('.cel', tela).forEach(b => b.addEventListener('click', () => { const a = b.dataset.c.split('-').map(Number); if (acabou || V.pausa || (V.ok || {})[b.dataset.c] || igual(E.env, a) && E.foi !== false) return; envia(a) }));
       }, pinta() { $$('.cel', tela).forEach(b => { const k = b.dataset.c, s = E.env != null && String(E.env).replace(',', '-') === k; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); b.disabled = acabou || !!V.pausa || !!(V.ok || {})[k]; const n = arr(V.val)[+k.split('-')[1]]; poe(b, s ? ico('check') + ' ' + esc(n) : esc(n)) }); peToque('Escolha uma pergunta', true) },
     },
+    // palavra secreta: só aparece enquanto o dedo segura
+    segredo: {
+      monta(v) {
+        const g = v.seg_ || {}; tela.innerHTML = `<h1 class="${v.vez ? 'vez' : ''}">${esc(v.txt)}</h1><button type="button" class="cofre" aria-label="Segure para ver a sua palavra"><span class="fecha">${ico('lock')}Segure para ver</span><span class="abre ${g.imp ? 'imp' : ''}">${g.imp ? '<small>Você é o</small><b>Impostor</b>' : `<small>A palavra é</small><b>${esc(g.pal)}</b>`}</span></button><p class="det">Tema: <b>${esc(g.tema)}</b></p>${v.det ? `<p class="det menor">${esc(v.det)}</p>` : ''}`;
+        const c = $('.cofre', tela), a = s => { c.classList.toggle('on', s); if (s) { if (!E.viu) { E.viu = true; vibra(20); this.pinta() } } }; c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId) } catch (x) { } a(true) }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(k => c.addEventListener(k, () => a(false))); c.addEventListener('contextmenu', e => e.preventDefault());
+        c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); a(true) } }); c.addEventListener('keyup', () => a(false)); if (v.vez) vibra([60, 60, 60]);
+      },
+      pinta() {
+        if (!V.bt) return base({ nt: 'Olhe para a TV' });
+        if (V.manda != null) return base({ rot: E.env != null ? ico('check') + 'Pronto' : esc(V.bt), cls: E.env != null ? 'ok' : V.pausa ? 'off' : '', on: E.env != null || V.pausa ? null : () => envia(V.manda) });
+        if (V.bt === 'Já vi' && !E.viu && !E.feito) return base({ rot: 'Veja a sua palavra', cls: 'off', nt: 'Segure o dedo no cadeado' }); pePronto(V.bt);
+      },
+    },
+    desenho: {
+      resp: true, CORES: [['#21142b', 'Preto'], ['#e0243a', 'Vermelho'], ['#1c74d8', 'Azul'], ['#0f9d58', 'Verde'], ['#ffb300', 'Amarelo'], ['#8b5a2b', 'Marrom']],
+      monta(v) {
+        E.tr = arr(E.val); E.cor = this.CORES[0][0]; E.larg = 12;
+        tela.innerHTML = `<p class="lab pald">Desenhe: <b>${esc(v.pal)}</b></p><div class="prancha"><canvas width="1000" height="1000" aria-label="Área de desenho"></canvas></div><div class="tintas">${this.CORES.map(([c, n]) => `<button type="button" class="tinta" data-cor="${c}" style="--c:${c}" aria-label="${n}"></button>`).join('')}<button type="button" class="tinta borr" data-cor="#ffffff" aria-label="Borracha">Borracha</button></div><div class="ferr"><button type="button" class="fe" data-f="larg">Traço grosso</button><button type="button" class="fe" data-f="volta">Desfazer</button><button type="button" class="fe" data-f="limpa">Limpar</button></div>`;
+        const cv = $('canvas', tela), cx = cv.getContext('2d'); this.cx = cx; cx.lineCap = cx.lineJoin = 'round'; this.tudo(); requestAnimationFrame(() => T === this && this.cabe()); setTimeout(() => T === this && this.cabe(), 300); let at = null, mandou = 0, tm = 0;
+        const pt = e => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) / r.width * 1000))), Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) / r.height * 1000)))] };
+        const solta = () => { clearTimeout(tm); tm = 0; if (!at || mandou >= at.p.length) return; if (Rede.manda({ t: 't', k: V.k, i: E.tr.indexOf(at), c: at.c, w: at.w, p: at.p.slice(mandou, mandou + 800) })) mandou += 800; if (mandou < at.p.length) tm = setTimeout(solta, 30); else mandou = at.p.length };
+        const poe1 = e => { const [x, y] = pt(e), p = at.p, n = p.length; if (n && Math.hypot(x - p[n - 2], y - p[n - 1]) < 4) return; p.push(x, y); this.risca(at, n); if (!tm) tm = setTimeout(solta, 60) };
+        cv.addEventListener('pointerdown', e => { if (acabou || V.pausa || at || e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId) } catch (x) { } at = { c: E.cor, w: E.cor === '#ffffff' ? 70 : E.larg, p: [], id: e.pointerId }; mandou = 0; E.tr.push(at); poe1(e) });
+        cv.addEventListener('pointermove', e => { if (!at || e.pointerId !== at.id) return; const L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (L.length ? L : [e]).forEach(poe1) });
+        const fim = e => { if (!at || e.pointerId !== at.id) return; solta(); at = null; E.val = E.tr.map(t => ({ c: t.c, w: t.w, p: t.p })); lembra() }; ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(k => cv.addEventListener(k, fim));
+        $$('.tinta', tela).forEach(b => b.addEventListener('click', () => { E.cor = b.dataset.cor; vibra(8); this.pinta() }));
+        $$('.fe', tela).forEach(b => b.addEventListener('click', () => { if (acabou || at) return; const f = b.dataset.f; if (f === 'larg') E.larg = E.larg > 20 ? 12 : 34; else { if (f === 'volta') E.tr.pop(); else E.tr.length = 0; E.val = E.tr.slice(); lembra(); this.tudo(); this.volta() } vibra(8); this.pinta() })); if (E.tr.length) this.volta();
+      },
+      cabe() { const b = $('.prancha', tela), c = b && $('canvas', b); if (!c) return; const l = Math.floor(Math.min(b.clientWidth, b.clientHeight)); if (l > 40) c.style.width = c.style.height = l + 'px' },
+      risca(a, de = 0) { const p = a.p, cx = this.cx; cx.strokeStyle = cx.fillStyle = a.c; cx.lineWidth = a.w; cx.beginPath(); if (p.length === 2) { cx.arc(p[0], p[1], a.w / 2, 0, 7); cx.fill(); return } if (p.length < 2) return; const i = Math.max(0, de - 2); cx.moveTo(p[i], p[i + 1]); for (let j = i + 2; j < p.length; j += 2) cx.lineTo(p[j], p[j + 1]); cx.stroke() },
+      tudo() { this.cx.fillStyle = '#fff'; this.cx.fillRect(0, 0, 1000, 1000); E.tr.forEach(a => this.risca(a)) },
+      volta() { Rede.manda({ t: 't', k: V.k, tudo: E.tr.map(t => ({ c: t.c, w: t.w, p: t.p })) }) },
+      pinta() { $$('.tinta', tela).forEach(b => b.classList.toggle('sel', b.dataset.cor === E.cor)); const l = $('[data-f=larg]', tela); if (l) l.textContent = E.larg > 20 ? 'Traço fino' : 'Traço grosso'; base({ nt: acabou ? 'Tempo! Olhe para a TV.' : V.ac ? `${V.ac} ${V.ac > 1 ? 'pessoas já acertaram' : 'pessoa já acertou'}!` : 'Sem letras nem números' }) },
+    },
     fim: {
       monta(v) { tela.innerHTML = '<div class="carta"></div>'; this.pinta(); if (v.ok === true) setTimeout(() => T === this && festa($('.bola', tela)), 220); else if (v.ok === false) vibra(70) },
       pinta() { const v = V; poe($('.carta', tela), `<span class="bola ${v.ok === true ? 'sim' : v.ok === false ? 'nao' : ''}">${ico(v.ok === true ? 'check' : v.ok === false ? 'x' : 'igual')}</span><h2>${esc(v.txt)}</h2>${v.ganho ? `<p class="ganho">${esc(v.ganho)}</p>` : ''}${v.resp !== '' && v.resp != null ? `<p class="linha2"><small>Você respondeu</small>${esc(v.resp)}</p>` : ''}${v.certa ? `<p class="linha2 certa"><small>Resposta</small>${esc(v.certa)}</p>` : ''}`); pePronto(v.prox) },
@@ -406,19 +440,19 @@
     traz() {
       if (!Mapa.vem) Mapa.vem = (async () => {
         if (!$('link[data-mapa]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'lib/leaflet.css'; l.dataset.mapa = 1; document.head.insertBefore(l, $('link[href="controle.css"]')) }
-        await Promise.all([typeof L === 'undefined' && script('lib/leaflet.js'), typeof topojson === 'undefined' && script('lib/topojson.js'), typeof MUNDO === 'undefined' && script('lib/mundo.js')]);
+        await Promise.all([typeof L === 'undefined' && script('lib/leaflet.js'), typeof topojson === 'undefined' && script('lib/topojson.js'), typeof MUNDO === 'undefined' && script('lib/mundo.js'), typeof PAISES === 'undefined' && script('lib/nomes.js')]);
       })().catch(e => { Mapa.vem = null; throw e }); const p = Mapa.vem; p.catch(() => { }); return p;
     },
     geo() { // mesma ideia do mapa da TV: desenrola quem cruza a linha da data
       const un = r => { let o = 0; return r.map(([x, y], i) => { if (i) { const d = x - r[i - 1][0]; if (d > 180) o -= 360; else if (d < -180) o += 360 } return [x + o, y] }) };
-      return { type: 'FeatureCollection', features: topojson.feature(MUNDO, MUNDO.objects.countries).features.filter(f => f.id !== '010' && f.geometry).map(f => { const Ps = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates, Q = []; Ps.forEach(pl => { const u = pl.map(un), xs = u[0].map(c => c[0]), s = d => u.map(r => r.map(([x, y]) => [x + d, y])); Q.push(u); if (Math.max(...xs) > 180) Q.push(s(-360)); if (Math.min(...xs) < -180) Q.push(s(360)) }); return { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: Q } } }) };
+      return { type: 'FeatureCollection', features: topojson.feature(MUNDO, MUNDO.objects.countries).features.filter(f => f.id !== '010' && f.geometry).map(f => { const Ps = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates, Q = []; Ps.forEach(pl => { const u = pl.map(un), xs = u[0].map(c => c[0]), s = d => u.map(r => r.map(([x, y]) => [x + d, y])); Q.push(u); if (Math.max(...xs) > 180) Q.push(s(-360)); if (Math.min(...xs) < -180) Q.push(s(360)) }); return { type: 'Feature', id: f.id, properties: {}, geometry: { type: 'MultiPolygon', coordinates: Q } } }) };
     },
     poe(onde, j, f, pode) {
       Mapa.toque = f; Mapa.pode = pode; Mapa.j = j;
       if (!Mapa.mapa) {
         L.Draggable.mergeOptions({ clickTolerance: 9 }); Mapa.el = document.createElement('div'); Mapa.el.id = 'mapa'; onde.append(Mapa.el);
         const m = Mapa.mapa = L.map(Mapa.el, { renderer: L.canvas({ padding: .4 }), zoomSnap: 0, zoomDelta: 1, minZoom: 0, maxZoom: 9, zoomControl: false, attributionControl: false, doubleClickZoom: false, keyboard: false, maxBounds: [[-80, -210], [86, 210]], maxBoundsViscosity: .8 });
-        m.setView([20, 0], 0); L.geoJSON(Mapa.geo(), { interactive: false, style: { color: '#5d8f6f', weight: 1, fillColor: '#f4ead2', fillOpacity: 1 } }).addTo(m);
+        m.setView([20, 0], 0); L.geoJSON(Mapa.geo(), { interactive: false, style: corPais }).addTo(m); rotulosMapa(m, 11.5);
         m.on('click', e => { const p = e.latlng.wrap(); Mapa.larga(p) });
       } else onde.append(Mapa.el);
       if (Mapa.pin) { Mapa.pin.remove(); Mapa.pin = null }
