@@ -121,3 +121,10 @@ h1.vez{background:var(--sol);color:var(--ink);border-radius:18px;padding:12px 16
 .gente:has(.pes:nth-child(3):last-child){grid-template-columns:1fr}
 
 .duas .longo .op{font:900 21px/1.2 Nunito,system-ui,sans-serif;padding:10px 14px}.mini .duas .longo .op,.baixa .duas .longo .op{font-size:18px;padding:6px 12px}
+
+/* Por quanto você faria? (celular) */
+.pr-sv{background:rgba(0,0,0,.26);border-radius:18px;padding:12px 14px;font:400 23px/1.15 var(--tit);width:100%;text-align:center;text-wrap:balance}
+.pr-preco .campo input{font:400 32px/1 var(--tit)}.pr-preco .pr-som{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%}.pr-preco .chip{padding:0 6px;font-size:18px}
+.pr-preco .pr-zera{grid-column:1/-1;background:transparent;color:inherit;border:2px solid currentColor;box-shadow:none;min-height:44px}.pr-preco .pr-zera:disabled{opacity:.45}
+.baixa .pr-sv{font-size:20px;padding:9px 12px}.mini .pr-sv{font-size:17px;padding:6px 10px}.mini .pr-som.pr-som{gap:5px}.mini .pr-preco .chip{min-width:0;min-height:36px;font-size:15px;padding:0 2px}.mini .pr-zera{display:none}
+.mini .pr-preco .lab{display:none}

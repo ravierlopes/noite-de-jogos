@@ -132,3 +132,33 @@ body[data-tela=jogo]:has(#fala.on) header .tit span{opacity:0}
 
 .pref{gap:1.3rem}.pref .q{font-size:2.6rem}.pref .duelo{width:min(76rem,100%);align-items:stretch}.pref .vs{align-self:center}.pref .lado1{align-content:center;min-height:15rem;padding:1.6rem 1.8rem;font-weight:900;font-size:2.15rem;text-align:center;border:.35rem solid transparent;text-wrap:balance}
 .pref .venceu{border-color:#ffc928}.pref .perdeu{opacity:.72}.pref .votosu{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.pref .votosu .voto{display:flex;align-items:center;gap:.4rem;width:auto;height:auto;border-radius:99px;padding:.35rem .8rem .35rem .5rem;font-size:1.3rem;white-space:nowrap}.pref .lado1 .voto b{font:800 1.2rem/1 Nunito,system-ui,sans-serif;color:var(--ink)}
+
+/* Por quanto você faria? (TV) */
+.pr-t{gap:1.15rem}.pr-t .q{font-size:2.3rem}.pr-t .q.grande{font-size:3.8rem}
+.pr-sv{background:#fff;color:var(--ink);font:400 3.3rem/1.12 var(--tit);padding:1.6rem 2.2rem;border-radius:1.6rem;max-width:min(62rem,96%);text-align:center;text-wrap:balance;box-shadow:0 .5rem 0 rgba(0,0,0,.22)}
+.pr-sv.peq{font:900 1.5rem/1.2 Nunito,system-ui,sans-serif;padding:.6rem 1.5rem;border-radius:99rem;box-shadow:none;background:rgba(0,0,0,.28);color:#fff}
+.pr-fs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,17rem));justify-content:center;gap:1rem;width:min(74rem,100%)}
+.pr-f{display:grid;grid-template-rows:auto 1fr auto;gap:.45rem;justify-items:center}.pr-r{font-weight:900;font-size:1.15rem;min-height:1.4em}
+.pr-in{width:100%;display:grid;border-radius:1.4rem;background:rgba(0,0,0,.28);border:.35rem dashed rgba(255,255,255,.5);min-height:11.5rem}.pr-in>*{grid-area:1/1}
+.pr-q{place-self:center;font:400 5rem/1 var(--tit);opacity:.85}.pr-a{visibility:hidden;display:grid;justify-items:center;align-content:center;gap:.35rem;padding:.8rem .5rem;color:var(--ink)}
+.pr-a .tok{font-size:2.3rem}.pr-a strong{font:400 1.6rem/1 var(--tit)}.pr-a b{font:400 2.5rem/1.05 var(--tit);color:#0b5c30;white-space:nowrap}.pr-a b.longo{font-size:1.85rem}
+.pr-f.ab .pr-in{background:#fff;border:.35rem solid var(--c)}.pr-f.ab .pr-q{visibility:hidden}.pr-f.ab .pr-a{visibility:visible}.pr-f:not(.ab) .pr-r{visibility:hidden}
+.pr-f.leva .pr-in{background:var(--sol);border-color:#fff;box-shadow:0 0 0 .3rem var(--sol)}
+.pr-vt{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.2rem;font-size:1.1rem}.pr-vt .tok{font-size:1.25rem}
+@media(prefers-reduced-motion:no-preference){[data-tela] .pr-f.ab:not(.leva) .pr-a{animation:pr-ab .38s ease-out}@keyframes pr-ab{from{opacity:0;transform:scale(.7)}}}
+
+/* ===== Mentira deslavada ===== */
+.ment{gap:1rem}.ment .q{max-width:34ch}.ment.mt-res{gap:.75rem}.ment.mt-res .q{font-size:1.7rem!important;line-height:1.32;max-width:52ch}
+.mt-gap{display:inline-block;width:4.2em;height:.82em;border-bottom:.14em dashed var(--sol);background:rgba(255,255,255,.16);border-radius:.2em .2em 0 0;vertical-align:-.08em;margin:0 .1em}
+.mt-v{background:var(--sol);color:var(--ink);border-radius:.35em;padding:0 .35em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mt-ops{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem;width:min(74rem,100%)}
+.mt-op{flex:0 0 calc((100% - 1.8rem)/3);min-width:0;min-height:7rem;border:.3rem solid transparent;border-radius:1.3rem;background:#fff;color:var(--ink);font:inherit;padding:.8rem 1rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem .8rem;align-items:center;text-align:left;box-shadow:0 .3rem 0 rgba(0,0,0,.2)}
+.mt-l{width:2.7rem;height:2.7rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:400 1.5rem/1 var(--tit)}
+.mt-t{font:400 1.6rem/1.12 var(--tit);overflow-wrap:anywhere}
+.mt-res .mt-ops{gap:.7rem .9rem}.mt-res .mt-op{min-height:7.6rem;align-content:start;padding:.5rem .9rem;transition:transform .1s}.mt-res button.mt-op:not(:disabled){cursor:pointer}.mt-res .mt-op:active:not(:disabled){transform:translateY(.15rem)}
+.mt-res .mt-t{font-size:1.4rem}.mt-res .mt-l{width:2.2rem;height:2.2rem;font-size:1.2rem}
+.mt-no{background:#ece6f4}.mt-ok{border-color:var(--sol);background:#fffbe9}
+.mt-dono{grid-column:1/-1;font-weight:800;font-size:1.1rem;line-height:1.15;color:#5d4a6b;overflow-wrap:anywhere}.mt-ok .mt-dono{color:#0b6b3c}
+.mt-cairam{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.35rem}.mt-voto{display:inline-flex;align-items:center;gap:.3rem;background:#fff;border-radius:99rem;padding:.15rem .6rem .15rem .25rem;font-size:1rem;color:var(--ink);white-space:nowrap}.mt-voto b{font-weight:800}
+.mt-x{font-size:1.35rem;font-weight:800;line-height:1.2;max-width:62ch;text-wrap:balance;margin:0}.mt-aj{font-size:.95rem;line-height:1.1;opacity:.85;margin:0}
+@media (prefers-reduced-motion:no-preference){.ment:not(.mt-res) .mt-op{animation:mt-entra .35s calc(var(--i)*.09s) both}@keyframes mt-entra{from{opacity:0;transform:translateY(1.4rem) scale(.94)}}}

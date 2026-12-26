@@ -334,6 +334,28 @@
         $$('.aj', tela).forEach((b, i) => { const a = arr(V.aj)[i] || {}; b.disabled = !a.ok || acabou || !!V.pausa || !!E.aj }); const f = $('.info', tela); mostra(f, V.info); f.textContent = V.info || ''; peToque('Toque na resposta');
       },
     },
+    // preço em reais: digita à vontade ou soma com os botões (R$ 1.000 já sai formatado)
+    'pr-preco': {
+      resp: true, monta(v) {
+        const curto = n => n >= 1e6 ? n / 1e6 + ' milhão' : n >= 1e3 ? n / 1e3 + ' mil' : String(n);
+        tela.innerHTML = `<label class="lab" for="q">${esc(v.lab || 'Seu preço')}</label>${v.sv ? `<p class="pr-sv">${esc(v.sv)}</p>` : ''}${campo('type="text" inputmode="numeric" maxlength="16" placeholder="R$ 0"')}<div class="pr-som">${arr(v.soma).map(n => `<button type="button" class="chip" data-s="${+n}">+${curto(+n)}</button>`).join('')}<button type="button" class="chip pr-zera">Zerar</button></div>`;
+        const q = $('#q'); q.value = this.fmt(E.val ?? E.env); const poeN = n => { n = Math.min(+V.max || 1e9, n); q.value = this.fmt(n); muda(n); this.pinta() };
+        const abre = () => { if (E.env != null && !E.mud) mudar(); return podeR() };
+        q.addEventListener('input', () => { if (!podeE()) { q.value = this.fmt(E.val ?? E.env); return } const t = q.value.replace(/\D/g, '').slice(0, 9); q.value = t === '' ? '' : this.fmt(+t); muda(t === '' ? null : +t); this.pinta(); try { q.setSelectionRange(q.value.length, q.value.length) } catch (e) { } });
+        enter(q, () => this.vai()); q.addEventListener('click', () => { if (E.env != null && !E.mud) mudar() });
+        $$('[data-s]', tela).forEach(b => b.addEventListener('click', () => { if (!abre()) return; vibra(10); poeN((this.num() || 0) + +b.dataset.s) }));
+        $('.pr-zera', tela).addEventListener('click', () => { if (!abre()) return; vibra(10); q.value = ''; muda(null); this.pinta() });
+      },
+      fmt: n => n == null || n === '' ? '' : 'R$ ' + Number(n).toLocaleString('pt-BR'),
+      num() { const t = $('#q').value.replace(/\D/g, ''); return t === '' ? null : +t },
+      ruim() { const n = this.num(); return n == null ? 'Dê seu preço' : n < (+V.min || 1) ? 'O mínimo é R$ ' + (+V.min || 1) : '' },
+      vai() { if (!podeR()) return; if (this.ruim()) return treme($('.campo', tela)); E.val = this.num(); envia(E.val); $('#q').blur() },
+      rasc() { return this.ruim() ? null : this.num() },
+      pinta() {
+        const q = $('#q'), livre = !acabou && (E.env == null || E.mud); estiloCampo(q, livre); if (E.env != null && !E.mud) { E.val = E.env; if (q.value !== this.fmt(E.env)) q.value = this.fmt(E.env) }
+        $$('.chip', tela).forEach(b => b.disabled = acabou || !!V.pausa); peEnvio({ off: this.ruim(), vai: () => this.vai(), ok: this.ruim() ? '' : 'Valeu o preço que estava aí.' });
+      },
+    },
     duas: {
       resp: true, monta(v) {
         tela.innerHTML = `${v.lab ? `<h2 class="lab">${esc(v.lab)}</h2>` : ''}<div class="ops ${arr(v.ops).some(o => String(o.t).length > 40) ? 'longo' : ''}">${arr(v.ops).map((o, i) => `<button type="button" class="op" data-i="${i}">${o.ico && ICO[o.ico] ? ico(o.ico) : ''}<span class="tx">${esc(o.t)}</span><span class="marca">${ico('check')}</span></button>`).join('')}</div>`;
