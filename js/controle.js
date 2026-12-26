@@ -336,7 +336,7 @@
     },
     duas: {
       resp: true, monta(v) {
-        tela.innerHTML = `${v.lab ? `<h2 class="lab">${esc(v.lab)}</h2>` : ''}<div class="ops">${arr(v.ops).map((o, i) => `<button type="button" class="op" data-i="${i}">${o.ico && ICO[o.ico] ? ico(o.ico) : ''}<span class="tx">${esc(o.t)}</span><span class="marca">${ico('check')}</span></button>`).join('')}</div>`;
+        tela.innerHTML = `${v.lab ? `<h2 class="lab">${esc(v.lab)}</h2>` : ''}<div class="ops ${arr(v.ops).some(o => String(o.t).length > 40) ? 'longo' : ''}">${arr(v.ops).map((o, i) => `<button type="button" class="op" data-i="${i}">${o.ico && ICO[o.ico] ? ico(o.ico) : ''}<span class="tx">${esc(o.t)}</span><span class="marca">${ico('check')}</span></button>`).join('')}</div>`;
         $$('.op', tela).forEach(b => b.addEventListener('click', () => { const o = arr(V.ops)[+b.dataset.i]; if (!o || acabou || V.pausa || igual(E.env, o.v) && E.foi !== false) return; envia(o.v) }));
       }, pinta() { $$('.op', tela).forEach((b, i) => { const s = igual(E.env, (arr(V.ops)[i] || {}).v); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); b.disabled = acabou || !!V.pausa }); peToque('Toque para responder') },
     },
