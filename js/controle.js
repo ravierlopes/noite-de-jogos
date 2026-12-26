@@ -358,9 +358,9 @@
     },
     duas: {
       resp: true, monta(v) {
-        tela.innerHTML = `${v.lab ? `<h2 class="lab">${esc(v.lab)}</h2>` : ''}<div class="ops ${arr(v.ops).some(o => String(o.t).length > 40) ? 'longo' : ''}">${arr(v.ops).map((o, i) => `<button type="button" class="op" data-i="${i}">${o.ico && ICO[o.ico] ? ico(o.ico) : ''}<span class="tx">${esc(o.t)}</span><span class="marca">${ico('check')}</span></button>`).join('')}</div>`;
-        $$('.op', tela).forEach(b => b.addEventListener('click', () => { const o = arr(V.ops)[+b.dataset.i]; if (!o || acabou || V.pausa || igual(E.env, o.v) && E.foi !== false) return; envia(o.v) }));
-      }, pinta() { $$('.op', tela).forEach((b, i) => { const s = igual(E.env, (arr(V.ops)[i] || {}).v); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); b.disabled = acabou || !!V.pausa }); peToque('Toque para responder') },
+        tela.innerHTML = `${v.lab ? `<h2 class="lab">${esc(v.lab)}</h2>` : ''}<div class="ops ${arr(v.ops).some(o => String(o.t).length > 40) ? 'longo' : ''} ${v.uma ? 'uma' : ''}">${arr(v.ops).map((o, i) => `<button type="button" class="op" data-i="${i}">${o.ico && ICO[o.ico] ? ico(o.ico) : ''}<span class="tx">${esc(o.t)}</span><span class="marca">${ico('check')}</span></button>`).join('')}</div>`;
+        $$('.op', tela).forEach(b => b.addEventListener('click', () => { const o = arr(V.ops)[+b.dataset.i]; if (!o || acabou || V.pausa || V.uma && E.env != null && !igual(E.env, o.v) || igual(E.env, o.v) && E.foi !== false) return; envia(o.v) }));
+      }, pinta() { const um = V.uma && E.env != null; $$('.op', tela).forEach((b, i) => { const s = igual(E.env, (arr(V.ops)[i] || {}).v); b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); b.disabled = acabou || !!V.pausa || um && !s }); if (V.uma && !acabou && !V.pausa) base(um ? { rot: Rede.on ? ico('check') + 'Enviado' : 'Enviando…', cls: Rede.on ? 'ok' : 'indo', nt: 'Voto dado. Agora é torcer.' } : { rot: 'Toque para responder', cls: 'off', nt: 'Um voto só, sem trocar' }); else peToque('Toque para responder') },
     },
     pessoas: {
       resp: true, monta(v) {

@@ -128,3 +128,7 @@ h1.vez{background:var(--sol);color:var(--ink);border-radius:18px;padding:12px 16
 .pr-preco .pr-zera{grid-column:1/-1;background:transparent;color:inherit;border:2px solid currentColor;box-shadow:none;min-height:44px}.pr-preco .pr-zera:disabled{opacity:.45}
 .baixa .pr-sv{font-size:20px;padding:9px 12px}.mini .pr-sv{font-size:17px;padding:6px 10px}.mini .pr-som.pr-som{gap:5px}.mini .pr-preco .chip{min-width:0;min-height:36px;font-size:15px;padding:0 2px}.mini .pr-zera{display:none}
 .mini .pr-preco .lab{display:none}
+
+/* quatro situações compridas, um voto só (o visto fica no canto para o texto não mudar de linha) */
+.duas .ops.uma .op{position:relative;font:900 17px/1.18 Nunito,system-ui,sans-serif;padding:6px 16px}.duas .ops.uma .op:disabled:not(.sel){color:var(--ink)}.duas .uma .sel .marca{position:absolute;right:-5px;top:-9px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ok);display:grid;place-items:center;font-size:16px;box-shadow:0 0 0 2px var(--ink)}.baixa .duas .ops.uma .op{font-size:16px}
+.duas .ops.uma .op .marca .ico{font-size:16px}
